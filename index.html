@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>POLGÁR AUTÓSZERVÍZ Demo</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  h1 { color: #2c3e50; }
+  input, button { padding: 5px; margin: 5px 0; }
+  table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+  th, td { border: 1px solid #ccc; padding: 5px; text-align: left; }
+  th { background-color: #f2f2f2; }
+</style>
+</head>
+<body>
+
+<h1>POLGÁR AUTÓSZERVÍZ Web Demo</h1>
+<div id="loginDiv">
+  <h2>Bejelentkezés</h2>
+  <input id="username" placeholder="Felhasználónév"><br>
+  <input id="password" type="password" placeholder="Jelszó"><br>
+  <button onclick="login()">Bejelentkezés</button>
+  <p id="loginMsg" style="color:red"></p>
+</div>
+
+<div id="appDiv" style="display:none">
+  <h2>Munkalapok</h2>
+  <button onclick="addWorkOrder()">Új munkalap felvitele</button>
+  <table id="workOrderTable">
+    <tr><th>ID</th><th>Rendszám</th><th>Ügyfél</th><th>Alkatrész Összesen (Ft)</th><th>Munkadíj Összesen (Ft)</th><th>PDF</th></tr>
+  </table>
+</div>
+
+<script>
+let workOrders = [];
+
+function login(){
+  const u = document.getElementById('username').value;
+  const p = document.getElementById('password').value;
+  if(u==='admin' && p==='admin'){
+    document.getElementById('loginDiv').style.display='none';
+    document.getElementById('appDiv').style.display='block';
+    renderTable();
+  }else{
+    document.getElementById('loginMsg').innerText='Hibás felhasználó/jelszó';
+  }
+}
+
+function addWorkOrder(){
+  const rendszam = prompt('Rendszám (ABC-123):');
+  const ugyfel = prompt('Ügyfél neve:');
+  const alkatreszek = [];
+  let addParts = true;
+  while(addParts){
+    const nev = prompt('Alkatrész neve (üres = kész)');
+    if(!nev) break;
+    const cikkszam = prompt('Cikkszám:');
+    const brutto = parseFloat(prompt('Bruttó ár:')); 
+    alkatreszek.push({nev,cikkszam,brutto});
+  }
+  const munkadij = [];
+  let addLabour = true;
+  while(addLabour){
+    const megnevezes = prompt('Munkadíj megnevezése (üres = kész)');
+    if(!megnevezes) break;
+    const netto = parseFloat(prompt('Nettó ár:'));
+    const afa = parseFloat(prompt('ÁFA (%):')); 
+    munkadij.push({megnevezes,netto,afa});
+  }
+  const id = workOrders.length+1;
+  workOrders.push({id,rendszam,ugyfel,alkatreszek,munkadij});
+  renderTable();
+}
+
+function renderTable(){
+  const table = document.getElementById('workOrderTable');
+  table.innerHTML='<tr><th>ID</th><th>Rendszám</th><th>Ügyfél</th><th>Alkatrész Összesen (Ft)</th><th>Munkadíj Összesen (Ft)</th><th>PDF</th></tr>';
+  workOrders.forEach(wo=>{
+    let sumParts = wo.alkatreszek.reduce((a,b)=>a+b.brutto,0);
+    let sumLabour = wo.munkadij.reduce((a,b)=>a+b.netto*(1+b.afa/100),0);
+    const row = table.insertRow();
+    row.insertCell(0).innerText = wo.id;
+    row.insertCell(1).innerText = wo.rendszam;
+    row.insertCell(2).innerText = wo.ugyfel;
+    row.insertCell(3).innerText = sumParts.toFixed(0);
+    row.insertCell(4).innerText = sumLabour.toFixed(0);
+    const pdfBtn = document.createElement('button');
+    pdfBtn.innerText='PDF';
+    pdfBtn.onclick=()=>alert('PDF generálás demo: Munkalap #'+wo.id);
+    row.insertCell(5).appendChild(pdfBtn);
+  });
+}
+</script>
+
+</body>
+</html>
